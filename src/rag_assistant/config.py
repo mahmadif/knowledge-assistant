@@ -1,44 +1,68 @@
-import os
-from dataclasses import dataclass
+"""Application settings loaded and validated from environment variables."""
 
-from dotenv import load_dotenv
+from typing import Literal
 
-load_dotenv()
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-@dataclass(frozen=True)
-class Settings:
+class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
-    # llm provider settings
-    llm_provider: str = os.getenv("LLM_PROVIDER", "ollama")  # ollama (local, default) | azure
-    ollama_model: str = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
-    ollama_base_url: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        frozen=True,
+        populate_by_name=True,
+    )
 
-    # indexing settings
-    chroma_persist_dir: str = os.getenv("CHROMA_PERSIST_DIR", "./chroma_db")
-    embedding_model: str = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-    chunk_size: int = int(os.getenv("CHUNK_SIZE", "1000"))
-    chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "150"))
-    data_dir: str = os.getenv("DATA_DIR", "./data")
+    # LLM provider settings
+    llm_provider: Literal["ollama", "azure"] = "ollama"
+    ollama_model: str = "qwen2.5:3b"
+    ollama_base_url: str = "http://localhost:11434"
 
-    # retrieval settings
-    retrieval_k: int = int(os.getenv("RETRIEVAL_K", "3"))
+    # Indexing settings
+    chroma_persist_dir: str = "./chroma_db"
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    chunk_size: int = Field(default=1000, gt=0)
+    chunk_overlap: int = Field(default=150, ge=0)
+    data_dir: str = "./data"
 
-    # azure settings
-    azure_endpoint: str = os.getenv("AZURE_OPENAI_ENDPOINT", "")
-    azure_api_key: str = os.getenv("AZURE_OPENAI_API_KEY", "")
-    azure_api_version: str = os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21")
-    azure_deployment: str = os.getenv("AZURE_OPENAI_DEPLOYMENT", "")
+    # Retrieval settings
+    retrieval_k: int = Field(default=3, gt=0)
 
-    # confluence settings
-    confluence_url: str = os.getenv("CONFLUENCE_URL", "")
-    confluence_username: str = os.getenv("CONFLUENCE_USERNAME", "")
-    confluence_api_token: str = os.getenv("CONFLUENCE_API_TOKEN", "")
-    confluence_space_key: str = os.getenv("CONFLUENCE_SPACE_KEY", "")
+    # Agentic RAG settings (disabled by default)
+    agentic_rag_enabled: bool = False
+    max_retrieval_iterations: int = Field(default=2, ge=0)
+    additional_retrieval_k: int = Field(default=3, gt=0)
+    max_verification_retries: int = Field(default=1, ge=0)
+
+    # Azure settings. Explicit aliases preserve the existing environment
+    # variable names used by the repository.
+    azure_endpoint: str = Field(default="", validation_alias="AZURE_OPENAI_ENDPOINT")
+    azure_api_key: str = Field(default="", validation_alias="AZURE_OPENAI_API_KEY")
+    azure_api_version: str = Field(
+        default="2024-10-21",
+        validation_alias="AZURE_OPENAI_API_VERSION",
+    )
+    azure_deployment: str = Field(default="", validation_alias="AZURE_OPENAI_DEPLOYMENT")
+
+    # Confluence settings
+    confluence_url: str = ""
+    confluence_username: str = ""
+    confluence_api_token: str = ""
+    confluence_space_key: str = ""
+
+    @model_validator(mode="after")
+    def validate_chunk_configuration(self) -> "Settings":
+        """Ensure chunk overlap is smaller than the chunk size."""
+        if self.chunk_overlap >= self.chunk_size:
+            raise ValueError("CHUNK_OVERLAP must be smaller than CHUNK_SIZE")
+        return self
 
     def validate_llm_configs(self) -> None:
-        """Raise error if the selected LLM provider is not fully configured."""
+        """Raise an error if the selected LLM provider is not fully configured."""
         if self.llm_provider == "azure":
             required = {
                 "AZURE_OPENAI_ENDPOINT": self.azure_endpoint,

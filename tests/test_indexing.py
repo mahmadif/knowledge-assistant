@@ -1,4 +1,3 @@
-from dataclasses import replace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -9,7 +8,9 @@ from rag_assistant import indexing
 
 def test_split_documents_splits_long_text_and_adds_start_index(monkeypatch):
     # Create a modified copy of the frozen settings dataclass
-    test_settings = replace(indexing.settings, chunk_size=50, chunk_overlap=10)
+    test_settings = indexing.settings.model_copy(
+        update={"chunk_size": 50, "chunk_overlap": 10},
+    )
     monkeypatch.setattr(indexing, "settings", test_settings)
 
     docs = [
@@ -90,7 +91,9 @@ def test_open_vector_store_initializes_chroma_with_cosine_space(
     fake_embeddings = MagicMock()
     mock_get_embeddings.return_value = fake_embeddings
 
-    test_settings = replace(indexing.settings, chroma_persist_dir=str(tmp_path))
+    test_settings = indexing.settings.model_copy(
+        update={"chroma_persist_dir": str(tmp_path)},
+    )
     monkeypatch.setattr(indexing, "settings", test_settings)
 
     indexing.open_vector_store()

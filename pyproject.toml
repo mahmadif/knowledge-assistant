@@ -14,7 +14,7 @@ dependencies = [
     "langchain-text-splitters>=0.3.6,<1.0",
 
     "langchain-openai>=0.3.10,<1.0",
-    "langchain-ollama>=0.2.3,<1.0",
+    "langchain-ollama>=0.3.6,<1.0",
 
     "langchain-chroma>=0.2.2,<1.0",
     "langchain-huggingface>=0.1.2,<1.0",
@@ -25,6 +25,8 @@ dependencies = [
 
     "gradio>=5.20.0",
     "python-dotenv>=1.0.1",
+
+    "pydantic-settings>=2.0,<3.0",
 ]
 
 [project.optional-dependencies]
@@ -47,6 +49,7 @@ select = [
 ]
 
 [tool.ruff]
+exclude = ["*.ipynb"]
 line-length = 120
 
 
