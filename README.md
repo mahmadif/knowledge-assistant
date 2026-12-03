@@ -49,6 +49,7 @@ Latest run (`qwen2.5:3b`, chunk size 1000 / overlap 150, k = 3):
   - Abstention rate: 66.7%
 
 #### Future Directions
+- Scale the evaluation dataset and validate performance on larger documentation.
 - Replacing full re-indexing (`--reset`): e.g., incremental indexing with page-level upserts, deduplication, etc.
 - Systematic benchmarking of parameters (chunk size, overlap, `k`, distance metric).
 - A separate, stronger LLM judge instead of using the same small local model.
