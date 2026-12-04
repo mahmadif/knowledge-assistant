@@ -37,8 +37,8 @@ Assess all passages collectively against every part of the user's question.
 
 Rules:
 - "relevant": true if at least one passage is meaningfully related to the question.
-- "sufficient": true ONLY if the passages contain explicit evidence for every material part of the question. 
-Relevance alone is not sufficiency.
+- "sufficient": true ONLY if the passages contain explicit evidence for EVERY material part of the question. 
+Relevance alone IS NOT sufficiency.
 - Do not use outside knowledge or assume unmentioned policies exist.
 - Be conservative: set "sufficient" to false if any important condition, threshold, or step is missing.
 - "missing_information": If "sufficient" is false, provide 1-3 short, keyword-rich search queries for the missing facts
@@ -49,12 +49,16 @@ Relevance alone is not sufficiency.
 _PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", SYSTEM_PROMPT),
-        ("human", "Question: {question}\n\nRetrieved Context:\n{context}"),
+        ("human", "QUESTION: {question}\n\nRETRIEVED CONTEXT:\n{context}"),
     ]
 )
 
 
-def grade_retrieval(llm: ChatOllama | AzureChatOpenAI, question: str, documents: list[Document]) -> RetrievalAssessment:
+def grade_retrieval(
+    llm: ChatOllama | AzureChatOpenAI,
+    question: str,
+    documents: list[Document],
+) -> RetrievalAssessment:
     """Evaluate relevance and completeness of retrieved documents."""
     if not documents:
         return RetrievalAssessment(

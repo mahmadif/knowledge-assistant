@@ -42,7 +42,7 @@ Keep "explanation" to one concise sentence."""
 _PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", SYSTEM_PROMPT),
-        ("human", "{question}"),
+        ("human", "USER'S QUESTION: {question}"),
     ]
 )
 
