@@ -1,12 +1,14 @@
 ### Knowledge Assistant
 
-A modular Retrieval-Augmented Generation (RAG) assistant built with LangChain, ChromaDB and Gradio:
+A modular, evaluation-driven Retrieval-Augmented Generation (RAG) system for answering questions grounded in internal documentation. It supports multiple document sources, interchangeable LLM backends, source-attributed responses, and explicit abstention when the available evidence is insufficient:
 - Two ingestion sources: Confluence (via API) or local `.md` / `.txt` directories.
 - Local embeddings: HuggingFace `sentence-transformers/all-MiniLM-L6-v2` on CPU, normalized embeddings, cosine distance in ChromaDB.
 - Switchable LLM backend: local models through Ollama or Azure OpenAI.
 - Grounded answers: numbered source labels and a fixed abstention behaviour when the context is insufficient.
 - Gradio chat UI showing the answer and its sources.
-- Evaluation: Hit@k, MRR, faithfulness, correctness and abstention rate.
+- Retrieval evaluation using `Hit@k` and `MRR`.
+- Generation evaluation using faithfulness, answer correctness and abstention metrics.
+- Offline unit tests, automated linting and CI.
 
 #### Getting started
 
@@ -35,26 +37,35 @@ python app.py
 
 #### Evaluation
 
-`make eval` on `eval/golden_dataset.json`: 
-- `answerable` (direct lookup/multi-hop questions)
-- `unanswerable`
+Evaluation is performed against a curated question-answer dataset covering direct lookups, multi-hop questions and unanswerable queries.
+The evaluation framework measures both retrieval quality and answer generation quality, enabling systematic comparison of different configurations and retrieval strategies.
 
-Latest run (`qwen2.5:3b`, chunk size 1000 / overlap 150, k = 3):
-- Retrieval
-  - Multi-source `Hit@3`: 100.0%
-  - `MRR`: 0.97
-- Generation
-  - Faithfulness: 94.4%
-  - Answer correctness: 94.4%
-  - Abstention rate: 66.7%
+`make eval` on `eval/golden_dataset.json`.
 
+Initial baseline results (`qwen2.5:3b`, chunk size 1000 / overlap 150, `k = 3`):
+* Multi-source `Hit@3`: 100.0%
+* `MRR`: 0.97
+* Faithfulness: 94.4%
+* Answer correctness: 94.4%
+
+_These results represent an initial benchmark on a limited documentation corpus and should not be interpreted as production performance._
+  
 #### Future Directions
-- Scale the evaluation dataset and validate performance on larger documentation.
-- Replacing full re-indexing (`--reset`): e.g., incremental indexing with page-level upserts, deduplication, etc.
-- Systematic benchmarking of parameters (chunk size, overlap, `k`, distance metric).
-- A separate, stronger LLM judge instead of using the same small local model.
-- Hybrid retrieval with reranking.
+* Expand the evaluation dataset and validate performance on larger documentation collections.
+* Implement incremental indexing with page-level upserts and document deduplication.
+* Systematically benchmark chunking, retrieval and embedding configurations.
+* Introduce a stronger, independent LLM judge.
+* Explore hybrid retrieval and reranking.
 
 #### Agentic RAG – Ongoing Development
 
-Beyond improving the existing RAG pipeline, the project is being extended with a self-reflective agentic workflow to improve retrieval quality and answer reliability.
+The project is being extended with an experimental self-reflective Agentic RAG workflow, complementing the existing conventional RAG pipeline.
+
+The workflow introduces:
+
+* Query analysis: identifies question complexity and decomposes multi-part questions when needed.
+* Retrieval grading: evaluates retrieved context for relevance and evidence sufficiency.
+* Iterative retrieval: refines search queries and retrieves additional evidence when necessary.
+* Answer verification: checks generated answers against retrieved evidence and determines whether further retrieval or abstention is appropriate.
+
+The conventional RAG pipeline remains available as a baseline and fallback, allowing both approaches to be compared using the same knowledge base and evaluation dataset.
