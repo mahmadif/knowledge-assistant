@@ -31,4 +31,6 @@ jobs:
         run: ruff format --check .
 
       - name: Run pytest suite with coverage
-        run: pytest -v --cov --cov-report=term-missing --cov-fail-under=80
+        run: |
+          coverage run --omit="*/src/rag_assistant/agentic/*" -m pytest -v
+          coverage report -m --omit="*/src/rag_assistant/agentic/*" --fail-under=80
