@@ -26,16 +26,18 @@ Preserve important names, terms, dates, and policy terminology from the original
 Do not answer the question. Avoid repeating a query that has already been tried.
 Return an empty list if no useful targeted query can be formulated."""
 
+HUMAN_PROMPT = """ORIGINAL QUESTION: {question}
+
+MISSING INFORMATION:
+{missing_information}
+
+PREVIOUS QUERIES (do not repeat):
+{previous_queries}"""
 
 _PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", SYSTEM_PROMPT),
-        (
-            "human",
-            "ORIGINAL QUESTION:\n{question}\n\n"
-            "MISSING INFORMATION:\n{missing_information}\n\n"
-            "PREVIOUS QUERIES (do not repeat):\n{previous_queries}",
-        ),
+        ("human", HUMAN_PROMPT),
     ]
 )
 

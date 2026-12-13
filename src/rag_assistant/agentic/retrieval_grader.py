@@ -45,11 +45,15 @@ Relevance alone IS NOT sufficiency.
  (not full narrative sentences). If "sufficient" is true, return [].
 - "explanation": One concise sentence justifying the verdict."""
 
+HUMAN_PROMPT = """QUESTION: {question}
+
+RETRIEVED CONTEXT:
+{context}"""
 
 _PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", SYSTEM_PROMPT),
-        ("human", "QUESTION: {question}\n\nRETRIEVED CONTEXT:\n{context}"),
+        ("human", HUMAN_PROMPT),
     ]
 )
 

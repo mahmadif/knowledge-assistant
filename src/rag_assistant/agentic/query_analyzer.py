@@ -38,11 +38,12 @@ effectively. Set "sub_questions" to [] and state what is missing in "explanation
 
 Keep "explanation" to one concise sentence."""
 
+HUMAN_PROMPT = """USER'S QUESTION: {question}"""
 
 _PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", SYSTEM_PROMPT),
-        ("human", "USER'S QUESTION: {question}"),
+        ("human", HUMAN_PROMPT),
     ]
 )
 
